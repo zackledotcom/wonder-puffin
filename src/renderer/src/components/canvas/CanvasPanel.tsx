@@ -361,8 +361,8 @@ const CanvasPanel: React.FC<CanvasPanelProps> = ({ className }) => {
     if (!file || canvasMode.type === 'scratchpad') return
     
     try {
-      if (file.path && window.electronAPI?.writeFile) {
-        await window.electronAPI.writeFile(file.path, file.content)
+      if (file.path && window.api?.fsCreateFile) {
+        await window.api.fsCreateFile(file.path, file.content)
         
         // Mark as saved
         setCanvasMode(prev => ({
@@ -393,9 +393,6 @@ const CanvasPanel: React.FC<CanvasPanelProps> = ({ className }) => {
     console.log(`🔄 Switched to ${newType} mode`)
   }, [validateCanvasOperation])
 
-  // Get active file
-  const activeFile = canvasMode.files.find(f => f.id === canvasMode.activeFileId)
-
   // Chat handlers
   const handleSendMessage = useCallback(async (message: string, attachments?: File[]) => {
     if (!message.trim()) return
@@ -418,6 +415,9 @@ const CanvasPanel: React.FC<CanvasPanelProps> = ({ className }) => {
     // TODO: Implement message reaction functionality
     console.log('Reacting to message:', messageId, reaction)
   }, [])
+
+  // Compute active file for rendering
+  const activeFile = canvasMode.files.find(f => f.id === canvasMode.activeFileId)
 
   return (
     <div className={cn('h-full flex flex-col bg-[#1A1A1A] text-white', className)}>
