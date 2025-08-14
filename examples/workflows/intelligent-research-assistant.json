@@ -1,0 +1,128 @@
+{
+  "id": "intelligent-research-assistant",
+  "name": "Intelligent Research Assistant",
+  "description": "Automated research workflow that searches memory, generates questions, and provides comprehensive answers",
+  "version": "1.0.0",
+  "author": "Puffin AI Team",
+  "tags": ["research", "ai", "automation"],
+  "triggers": [
+    {
+      "type": "manual",
+      "config": {}
+    }
+  ],
+  "variables": {
+    "model": "llama3.2:latest",
+    "max_results": 10,
+    "research_depth": "comprehensive"
+  },
+  "tasks": [
+    {
+      "id": "initial-search",
+      "type": "chroma",
+      "name": "Search Existing Knowledge",
+      "description": "Search memory for existing information about the topic",
+      "config": {
+        "query": "{{input.topic}}"
+      },
+      "dependencies": [],
+      "timeout": 10000
+    },
+    {
+      "id": "analyze-gaps",
+      "type": "ollama",
+      "name": "Analyze Knowledge Gaps",
+      "description": "Identify what information is missing or needs clarification",
+      "config": {
+        "model": "{{variables.model}}",
+        "prompt": "Based on this existing knowledge: {{results.initial-search}}\n\nAnalyze what key information is missing about: {{input.topic}}\n\nProvide 3-5 specific research questions that would fill the gaps:",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "dependencies": ["initial-search"],
+      "timeout": 30000
+    },
+    {
+      "id": "research-questions",
+      "type": "sequence",
+      "name": "Generate Research Questions",
+      "description": "Create targeted research questions",
+      "config": {
+        "tasks": [
+          {
+            "id": "question-1",
+            "type": "chroma",
+            "name": "Search Question 1",
+            "config": {
+              "query": "{{input.topic}} background fundamentals"
+            }
+          },
+          {
+            "id": "question-2", 
+            "type": "chroma",
+            "name": "Search Question 2",
+            "config": {
+              "query": "{{input.topic}} current developments recent"
+            }
+          },
+          {
+            "id": "question-3",
+            "type": "chroma",
+            "name": "Search Question 3", 
+            "config": {
+              "query": "{{input.topic}} applications use cases"
+            }
+          }
+        ]
+      },
+      "dependencies": ["analyze-gaps"],
+      "timeout": 45000
+    },
+    {
+      "id": "synthesize-findings",
+      "type": "ollama",
+      "name": "Synthesize Research Findings",
+      "description": "Combine all research into a comprehensive answer",
+      "config": {
+        "model": "{{variables.model}}",
+        "prompt": "You are a research assistant. Synthesize the following information into a comprehensive, well-structured research report about {{input.topic}}:\n\nExisting Knowledge: {{results.initial-search}}\n\nKnowledge Gaps Identified: {{results.analyze-gaps}}\n\nAdditional Research: {{results.research-questions}}\n\nProvide a detailed, well-organized report covering:\n1. Overview and fundamentals\n2. Current state and developments\n3. Key applications and use cases\n4. Important considerations and limitations\n5. Future outlook\n\nFormat the response in clear sections with headers.",
+        "options": {
+          "temperature": 0.4,
+          "num_predict": 3000
+        }
+      },
+      "dependencies": ["research-questions"],
+      "timeout": 60000
+    },
+    {
+      "id": "store-results",
+      "type": "chroma",
+      "name": "Store Research Results",
+      "description": "Save the research findings to memory for future reference",
+      "config": {
+        "action": "store",
+        "content": "Research Report: {{input.topic}}\n\n{{results.synthesize-findings}}",
+        "metadata": {
+          "type": "research_report",
+          "topic": "{{input.topic}}",
+          "generated_at": "{{timestamp}}",
+          "workflow": "intelligent-research-assistant"
+        }
+      },
+      "dependencies": ["synthesize-findings"],
+      "timeout": 15000
+    }
+  ],
+  "errorHandling": {
+    "onError": "continue",
+    "maxErrors": 3,
+    "errorTasks": ["fallback-response"]
+  },
+  "settings": {
+    "maxConcurrency": 3,
+    "timeout": 300000,
+    "enableLogging": true,
+    "enableMetrics": true
+  }
+}

@@ -1,0 +1,196 @@
+/* 🎯 MAGIC UI - DARK THEME COMPATIBLE - NO BLUE TINTS */
+
+/* Glass effects - Dark theme */
+.glass {
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-dark {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Custom scrollbar - Dark theme */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #93b3f3;  /* User specified accent color */
+  border-radius: 4px;
+  opacity: 0.7;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(147, 179, 243, 0.9);
+  opacity: 1;
+}
+
+/* Magic UI text gradient - Using user's accent color */
+.magic-text-gradient {
+  background: linear-gradient(135deg, #93b3f3 0%, rgba(147, 179, 243, 0.7) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Border gradient - Using user's accent color */
+.magic-border-gradient {
+  position: relative;
+  background: linear-gradient(90deg, transparent, rgba(147, 179, 243, 0.4), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Shimmer Button Animations */
+@keyframes shimmer-slide {
+  to {
+    transform: translate(calc(100cqw - 100%), calc(100cqh - 100%));
+  }
+}
+
+@keyframes spin-around {
+  0% {
+    transform: translateZ(0) rotate(0);
+  }
+  15%, 35% {
+    transform: translateZ(0) rotate(90deg);
+  }
+  65%, 85% {
+    transform: translateZ(0) rotate(270deg);
+  }
+  100% {
+    transform: translateZ(0) rotate(360deg);
+  }
+}
+
+@keyframes gauge_fill {
+  from {
+    stroke-dashoffset: 283;
+  }
+  to {
+    stroke-dashoffset: var(--stroke-dashoffset);
+  }
+}
+
+.animate-shimmer-slide {
+  animation: shimmer-slide var(--speed) ease-in-out infinite alternate;
+}
+
+.animate-spin-around {
+  animation: spin-around calc(var(--speed) * 2) infinite linear;
+}
+
+.animate-gauge_fill {
+  animation: gauge_fill 1s ease-in-out forwards;
+}
+
+/* Stream-in animation for messages */
+.stream-in {
+  animation: streamIn 0.3s ease-out;
+}
+
+@keyframes streamIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Smooth glow effect */
+.smooth-glow {
+  animation: smoothGlow 2s ease-in-out infinite;
+}
+
+@keyframes smoothGlow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(147, 179, 243, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(147, 179, 243, 0.8);
+  }
+}
+
+/* Responsive design utilities */
+@media (max-width: 640px) {
+  .animate-shimmer { animation-duration: 1.5s; }
+  .animate-aurora { animation-duration: 2s; }
+}
+
+/* Performance optimizations */
+.will-change-transform { will-change: transform; }
+.will-change-opacity { will-change: opacity; }
+.gpu-accelerated { 
+  transform: translateZ(0); 
+  backface-visibility: hidden; 
+}
+
+/* Dark theme button states */
+.magic-button-dark {
+  background: #292a2a;  /* User specified input background */
+  color: #ffffff;       /* User specified text */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.magic-button-dark:hover {
+  background: #1c1c1a;  /* User specified header background */
+  border-color: #93b3f3; /* User specified accent */
+  box-shadow: 0 0 20px rgba(147, 179, 243, 0.3);
+}
+
+/* Ensure no residual blue/cyan from previous implementations */
+.magic-accent {
+  color: #93b3f3;  /* User specified accent color only */
+}
+
+.magic-accent-bg {
+  background-color: rgba(147, 179, 243, 0.1);
+}
+
+/* Remove any cyan/blue variants that might have existed */
+.text-cyan-400,
+.text-blue-400,
+.bg-cyan-500,
+.bg-blue-500 {
+  /* Override with user colors */
+  color: #93b3f3 !important;
+  background-color: rgba(147, 179, 243, 0.1) !important;
+}
+
+/* Custom code styling */
+.inline-code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 0.875em;
+}
+
+/* Magic UI Variables */
+:root {
+  --color-1: #ff6b6b;
+  --color-2: #4ecdc4;
+  --color-3: #45b7d1;
+  --color-4: #96ceb4;
+  --color-5: #feca57;
+  --primary: #93b3f3;
+}

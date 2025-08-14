@@ -1,0 +1,250 @@
+// src/preload/index.ts - Secure, validated preload implementation
+import { contextBridge, ipcRenderer } from 'electron'
+import { z } from 'zod'
+import { 
+  ALLOWED_CHANNELS, 
+  CHANNEL_SCHEMAS, 
+  type AllowedChannel 
+} from '../shared/ipc-schemas'
+
+console.log('[Preload] Script starting...')
+console.log('[Preload] contextBridge available:', !!contextBridge)
+console.log('[Preload] ipcRenderer available:', !!ipcRenderer)
+
+/**
+ * SECURE PRELOAD IMPLEMENTATION
+ * - Input/output validation with zod
+ * - Only allowed channels
+ * - Frozen API object
+ * - No direct ipcRenderer exposure
+ */
+
+// Secure IPC wrapper with validation
+async function secureInvoke<T extends AllowedChannel>(
+  channel: T,
+  ...args: any[]
+): Promise<any> {
+  // Validate channel is allowed
+  if (!ALLOWED_CHANNELS.includes(channel)) {
+    console.error(`[Preload] Channel '${channel}' is not allowed`)
+    return {
+      success: false,
+      error: `Channel '${channel}' is not allowed`
+    }
+  }
+
+  try {
+    // Get channel schemas
+    const schemas = CHANNEL_SCHEMAS[channel]
+    
+    // Validate input if not void
+    if (schemas.request !== z.void()) {
+      const payload = args.length === 1 ? args[0] : args
+      schemas.request.parse(payload)
+    }
+
+    // Make IPC call
+    const response = await ipcRenderer.invoke(channel, ...args)
+    
+    // Validate response
+    return schemas.response.parse(response)
+  } catch (error) {
+    console.error(`[Preload] IPC error for channel '${channel}':`, error)
+    // Return standardized error format
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'IPC validation failed'
+    }
+  }
+}
+
+// Minimal, secure API surface - only essential methods
+interface SecureElectronAPI {
+  // Core chat functionality
+  chatWithAI: (request: {
+    message: string
+    model: string
+    history?: Array<{ role: 'user' | 'assistant' | 'system'; content: string; timestamp?: Date }>
+    memoryOptions?: { enabled: boolean; contextLength?: number; smartFilter?: boolean }
+    options?: { temperature?: number; maxTokens?: number }
+  }) => Promise<{
+    success: true
+    message: string
+    model?: string
+    memoryContext?: string[]
+  } | {
+    success: false
+    error: string
+  }>
+
+  // Model management
+  getOllamaModels: () => Promise<{
+    success: true
+    models: string[]
+  } | {
+    success: false
+    models: string[]
+    error: string
+  }>
+
+  setActiveModel: (model: string) => Promise<{
+    success: boolean
+    error?: string
+  }>
+
+  // System status
+  checkOllamaStatus: () => Promise<{
+    success: boolean
+    status: string
+    error?: string
+  }>
+
+  checkChromaStatus: () => Promise<{
+    success: boolean
+    status: string
+    error?: string
+  }>
+
+  getSystemHealth: () => Promise<{
+    success: boolean
+    health: {
+      status: string
+      services: Array<{ name: string; status: string }>
+    }
+    error?: string
+  }>
+
+  // Memory management (essential only)
+  getMemoryStats: () => Promise<{
+    success: boolean
+    stats?: {
+      totalItems: number
+      totalSize: number
+      lastAccess: string
+      health: 'good' | 'warning' | 'full' | 'unknown'
+    }
+    error?: string
+  }>
+
+  setMemoryEnabled: (enabled: boolean) => Promise<{
+    success: boolean
+    error?: string
+  }>
+
+  resetMemory: () => Promise<{
+    success: boolean
+    error?: string
+  }>
+
+  // File system (essential only)
+  readFile: (filePath: string) => Promise<{
+    success: boolean
+    content?: string
+    error?: string
+  }>
+
+  listDirectory: (dirPath: string) => Promise<{
+    success: boolean
+    files?: Array<{
+      name: string
+      isDirectory: boolean
+      isFile: boolean
+      path: string
+    }>
+    error?: string
+  }>
+
+  openFileDialog: () => Promise<{
+    success: boolean
+    filePath?: string
+    error?: string
+  }>
+
+  getFileInfo: (filePath: string) => Promise<{
+    success: boolean
+    info?: {
+      size: number
+      isFile: boolean
+      isDirectory: boolean
+      created: Date
+      modified: Date
+      path: string
+      name: string
+      extension: string
+    }
+    error?: string
+  }>
+}
+
+// Secure API implementation using validated IPC calls
+const secureAPI = Object.freeze({
+  // Chat operations
+  chatWithAI: async (request: any) => {
+    return secureInvoke('chat-with-ai', request)
+  },
+
+  // Model operations  
+  getOllamaModels: async () => {
+    return secureInvoke('get-ollama-models')
+  },
+
+  setActiveModel: async (model: string) => {
+    return secureInvoke('set-active-model', model)
+  },
+
+  // Status operations
+  checkOllamaStatus: async () => {
+    return secureInvoke('check-ollama-status')
+  },
+
+  checkChromaStatus: async () => {
+    return secureInvoke('check-chroma-status')
+  },
+
+  getSystemHealth: async () => {
+    return secureInvoke('get-system-health')
+  },
+
+  // Memory operations
+  getMemoryStats: async () => {
+    return secureInvoke('get-memory-stats')
+  },
+
+  setMemoryEnabled: async (enabled: boolean) => {
+    return secureInvoke('set-memory-enabled', enabled)
+  },
+
+  resetMemory: async () => {
+    return secureInvoke('reset-memory')
+  },
+
+  // File system operations
+  readFile: async (filePath: string) => {
+    return secureInvoke('fs-read-file', filePath)
+  },
+
+  listDirectory: async (dirPath: string) => {
+    return secureInvoke('fs-list-directory', dirPath)
+  },
+
+  openFileDialog: async () => {
+    return secureInvoke('fs-open-file-dialog')
+  },
+
+  getFileInfo: async (filePath: string) => {
+    return secureInvoke('fs-get-file-info', filePath)
+  }
+}) as SecureElectronAPI
+
+// Expose the secure API to renderer
+console.log('[Preload] Exposing secure API to renderer...')
+
+try {
+  contextBridge.exposeInMainWorld('api', secureAPI)
+  console.log('[Preload] API exposed successfully:', Object.keys(secureAPI))
+} catch (error) {
+  console.error('[Preload] Failed to expose API:', error)
+}
+
+// Export types for renderer
+export type { SecureElectronAPI }

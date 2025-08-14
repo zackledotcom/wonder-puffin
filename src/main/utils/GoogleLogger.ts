@@ -1,0 +1,1 @@
+export const GoogleLogger = { log: console.log };

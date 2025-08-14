@@ -1,0 +1,32 @@
+{
+  "id": "text-analyzer",
+  "name": "Advanced Text Analyzer",
+  "version": "1.0.0",
+  "description": "Comprehensive text analysis plugin providing sentiment analysis, readability scoring, keyword extraction, and linguistic insights",
+  "author": "Puffin AI Community",
+  "license": "MIT",
+  "main": "index.js",
+  "permissions": [
+    "storage",
+    "network"
+  ],
+  "dependencies": {},
+  "engines": {
+    "puffin": ">=1.0.0"
+  },
+  "categories": [
+    "text-processing",
+    "analysis",
+    "nlp"
+  ],
+  "keywords": [
+    "text",
+    "analysis", 
+    "sentiment",
+    "readability",
+    "nlp",
+    "linguistics"
+  ],
+  "repository": "https://github.com/puffin-ai/plugin-text-analyzer",
+  "homepage": "https://puffin.ai/plugins/text-analyzer"
+}

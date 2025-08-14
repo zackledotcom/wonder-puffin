@@ -1,0 +1,153 @@
+{
+  "id": "content-creation-pipeline",
+  "name": "AI Content Creation Pipeline",
+  "description": "Automated pipeline for creating, reviewing, and optimizing content with multiple AI models",
+  "version": "1.0.0",
+  "author": "Puffin AI Team",
+  "tags": ["content", "writing", "ai", "review"],
+  "triggers": [
+    {
+      "type": "manual",
+      "config": {}
+    }
+  ],
+  "variables": {
+    "creative_model": "llama3.2:latest",
+    "review_model": "llama3.2:latest",
+    "style": "professional",
+    "target_length": 1000
+  },
+  "tasks": [
+    {
+      "id": "research-context",
+      "type": "chroma",
+      "name": "Research Background Context",
+      "description": "Gather relevant background information",
+      "config": {
+        "query": "{{input.topic}} {{input.content_type}}"
+      },
+      "dependencies": [],
+      "timeout": 10000
+    },
+    {
+      "id": "create-outline",
+      "type": "ollama",
+      "name": "Create Content Outline",
+      "description": "Generate a detailed outline for the content",
+      "config": {
+        "model": "{{variables.creative_model}}",
+        "prompt": "Create a detailed outline for {{input.content_type}} about {{input.topic}}.\n\nContext from research: {{results.research-context}}\n\nTarget audience: {{input.audience}}\nStyle: {{variables.style}}\nTarget length: {{variables.target_length}} words\n\nProvide a structured outline with main sections and key points:",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "dependencies": ["research-context"],
+      "timeout": 30000
+    },
+    {
+      "id": "generate-content",
+      "type": "ollama",
+      "name": "Generate Initial Content",
+      "description": "Write the first draft of the content",
+      "config": {
+        "model": "{{variables.creative_model}}",
+        "prompt": "Write a {{input.content_type}} about {{input.topic}} following this outline:\n\n{{results.create-outline}}\n\nRequirements:\n- Target audience: {{input.audience}}\n- Style: {{variables.style}}\n- Target length: {{variables.target_length}} words\n- Include relevant context: {{results.research-context}}\n\nWrite engaging, informative content that follows the outline:",
+        "options": {
+          "temperature": 0.8,
+          "num_predict": 2000
+        }
+      },
+      "dependencies": ["create-outline"],
+      "timeout": 60000
+    },
+    {
+      "id": "review-content",
+      "type": "ollama",
+      "name": "Review and Analyze Content",
+      "description": "Analyze the content for quality and improvements",
+      "config": {
+        "model": "{{variables.review_model}}",
+        "prompt": "Review this {{input.content_type}} and provide detailed feedback:\n\n{{results.generate-content}}\n\nAnalyze:\n1. Clarity and readability\n2. Structure and flow\n3. Accuracy and relevance\n4. Engagement level\n5. Grammar and style\n\nProvide specific suggestions for improvement:",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "dependencies": ["generate-content"],
+      "timeout": 45000
+    },
+    {
+      "id": "improve-content",
+      "type": "ollama",
+      "name": "Improve Content Based on Review",
+      "description": "Revise the content incorporating the feedback",
+      "config": {
+        "model": "{{variables.creative_model}}",
+        "prompt": "Improve this content based on the review feedback:\n\nOriginal content:\n{{results.generate-content}}\n\nReview feedback:\n{{results.review-content}}\n\nProvide an improved version that addresses the feedback while maintaining the original intent and style:",
+        "options": {
+          "temperature": 0.6,
+          "num_predict": 2000
+        }
+      },
+      "dependencies": ["review-content"],
+      "timeout": 60000
+    },
+    {
+      "id": "final-check",
+      "type": "condition",
+      "name": "Quality Check",
+      "description": "Verify the content meets quality standards",
+      "config": {
+        "condition": "results['improve-content'].length > variables.target_length * 0.8"
+      },
+      "dependencies": ["improve-content"],
+      "timeout": 5000
+    },
+    {
+      "id": "generate-metadata",
+      "type": "ollama",
+      "name": "Generate Content Metadata",
+      "description": "Create SEO and organizational metadata",
+      "config": {
+        "model": "{{variables.review_model}}",
+        "prompt": "Generate metadata for this content:\n\n{{results.improve-content}}\n\nProvide:\n1. 5-10 relevant tags\n2. SEO-friendly title (if different from current)\n3. Meta description (150 chars max)\n4. Key themes and topics\n5. Difficulty level\n6. Estimated reading time\n\nFormat as structured data:",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "dependencies": ["final-check"],
+      "timeout": 20000,
+      "condition": "results['final-check'] === true"
+    },
+    {
+      "id": "store-final-content",
+      "type": "chroma",
+      "name": "Store Final Content",
+      "description": "Save the completed content to memory",
+      "config": {
+        "action": "store",
+        "content": "{{input.content_type}}: {{input.topic}}\n\n{{results.improve-content}}\n\nMetadata: {{results.generate-metadata}}",
+        "metadata": {
+          "type": "{{input.content_type}}",
+          "topic": "{{input.topic}}",
+          "audience": "{{input.audience}}",
+          "workflow": "content-creation-pipeline",
+          "created_at": "{{timestamp}}",
+          "quality_reviewed": true
+        }
+      },
+      "dependencies": ["generate-metadata"],
+      "timeout": 10000
+    }
+  ],
+  "errorHandling": {
+    "onError": "continue",
+    "maxErrors": 2,
+    "errorTasks": []
+  },
+  "settings": {
+    "maxConcurrency": 2,
+    "timeout": 600000,
+    "enableLogging": true,
+    "enableMetrics": true
+  }
+}

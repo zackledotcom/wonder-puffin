@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Hardened Runtime Entitlements for Puffin AI Assistant -->
+  
+  <!-- Security: Disable JIT compilation for enhanced security -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <false/>
+  
+  <!-- Security: Allow unsigned executable memory (required for Electron) -->
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  
+  <!-- Security: Disable dynamic linker environment variables -->
+  <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+  <false/>
+  
+  <!-- Security: Disable debugging -->
+  <key>com.apple.security.cs.debugger</key>
+  <false/>
+  
+  <!-- Network: Allow outgoing network connections (required for Ollama/ChromaDB) -->
+  <key>com.apple.security.network.client</key>
+  <true/>
+  
+  <!-- Network: Disable incoming network connections -->
+  <key>com.apple.security.network.server</key>
+  <false/>
+  
+  <!-- File System: Allow read/write access to user-selected files -->
+  <key>com.apple.security.files.user-selected.read-write</key>
+  <true/>
+  
+  <!-- File System: Allow downloads folder access -->
+  <key>com.apple.security.files.downloads.read-write</key>
+  <true/>
+  
+  <!-- Hardware: Disable camera access -->
+  <key>com.apple.security.device.camera</key>
+  <false/>
+  
+  <!-- Hardware: Disable microphone access -->
+  <key>com.apple.security.device.microphone</key>
+  <false/>
+  
+  <!-- Hardware: Disable location access -->
+  <key>com.apple.security.personal-information.location</key>
+  <false/>
+  
+  <!-- Hardware: Disable addressbook access -->
+  <key>com.apple.security.personal-information.addressbook</key>
+  <false/>
+  
+  <!-- Hardware: Disable calendar access -->
+  <key>com.apple.security.personal-information.calendars</key>
+  <false/>
+  
+  <!-- Hardware: Disable photos access -->
+  <key>com.apple.security.personal-information.photos-library</key>
+  <false/>
+  
+  <!-- Print: Disable printing -->
+  <key>com.apple.security.print</key>
+  <false/>
+</dict>
+</plist>

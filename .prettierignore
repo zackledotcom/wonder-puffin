@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+out/
+
+# Coverage reports
+coverage/
+
+# Generated files
+generated/
+*.generated.*
+*.auto.*
+
+# Package manager files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# OS files
+.DS_Store
+
+# IDE files
+.vscode/
+.idea/
+
+# Environment files
+.env*
+
+# Electron build
+resources/
+electron/
+app/
+
+# Logs
+*.log
+
+# Temporary files
+.tmp/
+temp/
